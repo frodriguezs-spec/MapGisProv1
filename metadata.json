@@ -1,0 +1,7 @@
+{
+  "name": "GeoLayer Pro - Advanced GIS Explorer",
+  "description": "A high-performance geographic information system for visualizing KML, Shapefiles, DXF, and georeferenced imagery with AI-powered search grounding.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
