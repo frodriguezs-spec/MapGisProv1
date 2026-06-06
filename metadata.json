@@ -1,7 +1,13 @@
 {
-  "name": "GeoLayer Pro - Advanced GIS Explorer",
-  "description": "A high-performance geographic information system for visualizing KML, Shapefiles, DXF, and georeferenced imagery with AI-powered search grounding.",
+  "name": "GeoLayer Pro",
+  "description": "Herramienta avanzada de mapeo geológico con soporte offline, vectores, imágenes georreferenciadas y gestión de proyectos.",
   "requestFramePermissions": [
-    "geolocation"
+    "geolocation",
+    "microphone",
+    "camera",
+    "screen-wake-lock"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

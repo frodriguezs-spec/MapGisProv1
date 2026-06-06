@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isEmailMatch(email) {
+      return isSignedIn() && request.auth.token.email == email;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- AuthorizedUser Rules ---
+    match /{col}/{email} {
+      allow get: if (
+                    col == "UsuariosGato" || 
+                    col == "Usuarios Permitidos" || 
+                    col == "authorized_users" ||
+                    col.lower() == request.auth.token.email.lower()
+                  ) 
+                  && isSignedIn() 
+                  && (request.auth.token.email.lower() == email.lower());
+    }
+
+    // --- UserDevice Rules ---
+    function isValidUserDevice(data) {
+      return data.keys().hasAll(['userId', 'deviceId', 'authorizedAt']) &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.deviceId is string && data.deviceId.size() <= 128 &&
+             data.authorizedAt is number &&
+             (!data.keys().contains('deviceName') || (data.deviceName is string && data.deviceName.size() <= 200)) &&
+             (!data.keys().contains('lastUsed') || data.lastUsed is number);
+    }
+
+    match /user_devices/{userId} {
+      allow get: if isOwner(userId);
+      
+      // Hardware Binding: First write sets the device
+      allow create: if isOwner(userId) && 
+                      isValidUserDevice(incoming()) && 
+                      incoming().userId == request.auth.uid;
+      
+      // Update only allowed for non-immutable hardware fields
+      allow update: if isOwner(userId) && 
+                      isValidUserDevice(incoming()) &&
+                      incoming().deviceId == existing().deviceId &&
+                      incoming().userId == existing().userId &&
+                      incoming().authorizedAt == existing().authorizedAt &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['lastUsed', 'deviceName']);
+      
+      allow delete, list: if false;
+    }
+
+    // --- Active Sessions Rules ---
+    match /active_sessions/{userId} {
+      allow get, write: if isOwner(userId);
+    }
+
+    // --- User Profile & Trial Rules ---
+    function isValidUser(data) {
+      return data.email is string && data.email.size() <= 128 &&
+             (!data.keys().contains('trialStartDate') || data.trialStartDate is number) &&
+             (!data.keys().contains('isTrialActive') || data.isTrialActive is bool) &&
+             (!data.keys().contains('userRole') || (data.userRole is string && data.userRole.size() <= 20));
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().email.lower() == request.auth.token.email.lower();
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                      incoming().email == existing().email &&
+                      incoming().trialStartDate == existing().trialStartDate &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['isTrialActive', 'lastUsed']);
+    }
+
+    // --- Access Lockout Rules ---
+    match /user_lockouts/{userId} {
+      allow get: if isOwner(userId) || isSignedIn(); // Allow reading for check
+      allow write: if isOwner(userId);
+    }
+  }
+}

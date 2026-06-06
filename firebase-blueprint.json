@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "AuthorizedUser": {
+      "title": "Authorized User",
+      "description": "Emails allowed to access the application",
+      "type": "object",
+      "properties": {
+        "correo": { "type": "string" },
+        "activo": { "type": "boolean" }
+      },
+      "required": ["correo", "activo"]
+    },
+    "User": {
+      "title": "User",
+      "description": "General user information and trial status",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "trialStartDate": { "type": "number" },
+        "isTrialActive": { "type": "boolean" },
+        "userRole": { "type": "string", "enum": ["admin", "trial", "subscriber"] }
+      },
+      "required": ["email"]
+    },
+    "UserDevice": {
+      "title": "User Device",
+      "description": "Record linking a user to a specific device fingerprint",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "lastUsed": { "type": "number" },
+        "authorizedAt": { "type": "number" }
+      },
+      "required": ["userId", "deviceId", "authorizedAt"]
+    }
+  },
+  "firestore": {
+    "/Usuarios Permitidos/{email}": {
+      "schema": "AuthorizedUser",
+      "description": "Whitelist of users"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and trial tracking"
+    },
+    "/user_devices/{userId}": {
+      "schema": "UserDevice",
+      "description": "Hardware binding records"
+    }
+  }
+}

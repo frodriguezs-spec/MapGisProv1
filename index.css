@@ -1,0 +1,110 @@
+
+@import "tailwindcss";
+
+.perspective-container {
+  perspective: 1000px;
+  overflow: hidden;
+}
+
+.map-3d-view {
+  transform: rotateX(55deg) translateY(-15%) scale(1.5);
+  transform-origin: center bottom;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.map-3d-view .leaflet-marker-icon,
+.map-3d-view .leaflet-marker-shadow,
+.map-3d-view .leaflet-popup,
+.map-3d-view .leaflet-tooltip {
+  transform: rotateX(-55deg) translateY(30%) !important;
+  transform-origin: bottom;
+}
+
+.leaflet-popup-content img,
+.popup-prop-value img {
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 200px !important;
+  object-fit: contain;
+  border-radius: 4px;
+  margin-top: 4px;
+  display: block;
+}
+
+.cursor-crosshair .leaflet-container,
+.cursor-crosshair .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+.cursor-eraser .leaflet-container,
+.cursor-eraser .leaflet-interactive {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.9-9.9c1-1 2.5-1 3.4 0l4.3 4.3c1 1 1 2.5 0 3.4l-9.9 9.9c-1 1-2.5 1-3.4 0z'/%3E%3Cpath d='m22 22-5-5'/%3E%3Cpath d='m18 2-5 5'/%3E%3C/svg%3E") 12 12, auto !important;
+}
+
+.cursor-help .leaflet-container,
+.cursor-help .leaflet-interactive {
+  cursor: help !important;
+}
+
+/* Sharp images for maps */
+.leaflet-image-layer,
+.leaflet-tile {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+.halo-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  color: #1e293b !important;
+  text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0 2px 0 #fff, 2px 0 0 #fff, 0 -2px 0 #fff, -2px 0 0 #fff !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+}
+
+.custom-marker-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.custom-marker-tooltip::before, .custom-marker-tooltip::after {
+  display: none !important;
+}
+
+.halo-tooltip::before, .halo-tooltip::after {
+  display: none !important;
+}
+
+.no-interaction-tooltip {
+  pointer-events: none !important;
+}
+
+.no-interaction-tooltip div {
+  pointer-events: none !important;
+}
